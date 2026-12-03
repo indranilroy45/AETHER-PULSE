@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER PULSE — 100% Zero-Auth News &amp; Global Intelligence Portal</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Space Grotesk (Geometric Sans), JetBrains Mono (Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;0,6..72,800;1,6..72,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Space Grotesk', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Minimal Custom Styles for Glassmorphism, Shimmer & Marquee -->
+  <style>
+    html { scroll-behavior: smooth; }
+    .font-mono { font-variant-numeric: tabular-nums; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerMove 48s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    @keyframes shimmerAnim {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .shimmer-bg {
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.14) 25%, rgba(6, 182, 212, 0.2) 50%, rgba(148, 163, 184, 0.14) 75%);
+      background-size: 800px 100%;
+      animation: shimmerAnim 1.5s infinite linear;
+    }
+
+    /* Hide scrollbar for horizontal strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans bg-[#F8FAFC] dark:bg-[#070B14] text-slate-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden pb-20">
+  <!-- Hidden HTML5 Audio Engine for Radio Browser -->
+  <audio id="radio-audio-engine"></audio>
+
+  <!-- =====================================================================
+       1. LIVE TELEMETRY HEADER
+       ===================================================================== -->
+  <div class="border-b border-slate-200 dark:border-white/10 bg-white/85 dark:bg-[#090E1A]/90 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Auto-Location Pill + Clocks -->
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+        <button
+          id="btn-region-cycle"
+          type="button"
+          title="Click to switch focus: My Location / India / Global"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 font-semibold hover:bg-cyan-500/20 transition-colors"
+        >
+          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          <span id="region-label">Kolkata, IN</span>
+        </button>
+
+        <span class="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-500"></i>
+          <span id="clock-ist">IST --:--:--</span>
+        </span>
+
+        <span id="clock-local-wrap" class="hidden md:inline text-slate-500"></span>
+      </div>
+
+      <!-- Right Utility Controls -->
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-header-aqi"
+          type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 font-mono text-[11px] hover:border-cyan-500/50 transition-colors"
+        >
+          <i data-lucide="wind" class="w-3.5 h-3.5 text-cyan-500"></i>
+          <span id="header-aqi-text">Loading AQI...</span>
+        </button>
+
+        <button
+          id="btn-header-radio"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-mono text-[11px] border border-slate-200 dark:border-white/10 hover:border-cyan-500/50 transition-colors"
+        >
+          <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+          <span id="header-radio-label" class="hidden md:inline">Radio</span>
+        </button>
+
+        <button
+          id="btn-refresh"
+          type="button"
+          aria-label="Refresh Feeds"
+          class="p-2 rounded-lg border border-slate-200 dark:border-white/10 hover:border-cyan-500/50 transition-colors"
+        >
+          <i id="refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <button
+          id="btn-bookmarks"
+          type="button"
+          aria-label="Saved Bookmarks"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 hover:border-cyan-500/50 font-mono text-[11px] transition-colors"
+        >
+          <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+          <span id="bookmarks-count" class="hidden text-red-500 font-bold">0</span>
+        </button>
+
+        <button
+          id="btn-theme"
+          type="button"
+          aria-label="Toggle Dark or Light Mode"
+          class="p-2 rounded-lg border border-slate-200 dark:border-white/10 hover:border-cyan-500/50 transition-colors"
+        >
+          <i id="theme-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. CONTINUOUS LIVE NEWS & MARKET TICKER
+       ===================================================================== -->
+  <div class="bg-slate-950 text-slate-100 border-b border-white/10 overflow-hidden select-none">
+    <div class="max-w-[1440px] mx-auto flex items-center">
+      <div class="shrink-0 z-10 flex items-center gap-1.5 bg-red-600 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-widest">
+        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+        PULSE LIVE
+      </div>
+      <div class="relative flex-1 overflow-hidden py-1.5">
+        <div id="live-ticker-track" class="ticker-track flex items-center gap-8 whitespace-nowrap font-mono text-xs px-4">
+          <span class="text-slate-400">Synchronizing live zero-auth feeds...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       3. FUTURISTIC MASTHEAD & GLOBAL SEARCH
+       ===================================================================== -->
+  <header class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 pb-5 border-b border-slate-200 dark:border-white/10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div id="masthead-home" class="cursor-pointer">
+        <div class="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-600 dark:text-cyan-400 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>100% Zero-Auth Public Intelligence Portal</span>
+        </div>
+        <h1 class="font-serif font-extrabold text-3xl sm:text-5xl tracking-tight mt-1 text-slate-950 dark:text-white">
+          AETHER <span class="text-cyan-500">PULSE</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Real-Time Newsroom, Global Telemetry, Markets, Seismic Alerts, Cinema &amp; Literature
+        </p>
+      </div>
+
+      <div class="relative w-full md:w-80">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          id="global-search-input"
+          type="text"
+          placeholder="Search live dispatches..."
+          class="w-full pl-9 pr-8 py-2.5 text-xs bg-white dark:bg-slate-900/80 border border-slate-300 dark:border-white/10 rounded-lg focus:outline-none focus:border-cyan-400"
+        />
+        <button
+          id="btn-clear-search"
+          type="button"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+        >
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       4. STICKY CATEGORY NAVIGATION BAR
+       ===================================================================== -->
+  <nav class="sticky top-0 z-30 bg-[#F8FAFC]/90 dark:bg-[#070B14]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10">
+    <div id="category-nav" class="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+  </nav>
+
+  <!-- =====================================================================
+       5. MAIN DYNAMIC PORTAL CONTAINER
+       ===================================================================== -->
+  <main id="portal-main" class="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-14">
+    <!-- Initial Shimmer Skeleton -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-6 h-[420px] rounded-xl shimmer-bg"></div>
+      <div class="lg:col-span-3 space-y-6">
+        <div class="h-48 rounded-xl shimmer-bg"></div>
+        <div class="h-48 rounded-xl shimmer-bg"></div>
+      </div>
+      <div class="lg:col-span-3 space-y-3">
+        <div class="h-24 rounded-xl shimmer-bg"></div>
+        <div class="h-24 rounded-xl shimmer-bg"></div>
+        <div class="h-24 rounded-xl shimmer-bg"></div>
+        <div class="h-24 rounded-xl shimmer-bg"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       6. FUTURISTIC NEWSROOM FOOTER
+       ===================================================================== -->
+  <footer class="mt-16 border-t border-slate-200 dark:border-white/10 bg-white/70 dark:bg-[#090E1A]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div class="md:col-span-2 space-y-3">
+        <div class="font-serif font-extrabold text-2xl">
+          AETHER <span class="text-cyan-500">PULSE</span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-400 max-w-md leading-relaxed">
+          Next-generation digital command center and global newsroom engineered strictly with 100% Zero-Auth public APIs. No logins, no API keys, and zero tracking.
+        </p>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-500">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          All Systems Operational — 100% Zero-Auth
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-mono text-xs font-bold uppercase tracking-widest mb-3">Channels</h4>
+        <ul id="footer-channels" class="space-y-2 text-xs text-slate-600 dark:text-slate-400"></ul>
+      </div>
+
+      <div>
+        <h4 class="font-mono text-xs font-bold uppercase tracking-widest mb-3">Open API Directory</h4>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+          All live data feeds are sourced exclusively from Auth: No endpoints cataloged at:
+        </p>
+        <a
+          href="https://github.com/public-apis/public-apis"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-cyan-500 hover:underline"
+        >
+          github.com/public-apis/public-apis
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+        <div id="footer-sync-time" class="mt-4 text-[10px] font-mono text-slate-500">
+          Cache TTL: 12m • Initializing...
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       7. PERSISTENT LIVE RADIO MINI-PLAYER BAR
+       ===================================================================== -->
+  <div
+    id="radio-mini-bar"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-xl bg-slate-950/95 text-white border border-cyan-500/40 backdrop-blur-xl rounded-full px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3"
+  >
+    <div class="flex items-center gap-3 min-w-0">
+      <button
+        id="radio-bar-play"
+        type="button"
+        class="p-2.5 rounded-full bg-cyan-500 text-slate-950 hover:bg-cyan-400 shrink-0"
+      >
+        <i id="radio-bar-play-icon" data-lucide="play" class="w-4 h-4"></i>
+      </button>
+      <div class="min-w-0">
+        <div class="text-xs font-semibold truncate flex items-center gap-1.5">
+          <span id="radio-live-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+          <span id="radio-bar-name">Select a station in Cinema &amp; Radio</span>
+        </div>
+        <div id="radio-bar-meta" class="text-[10px] font-mono text-slate-400 truncate">
+          Radio Browser Zero-Auth
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="radio-bar-mute" type="button" class="p-2 text-slate-400 hover:text-white">
+        <i id="radio-bar-mute-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+      <button id="radio-bar-close" type="button" class="p-2 text-slate-400 hover:text-red-400">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       8. SLIDE-OVER DRAWERS & TOAST MESSAGE BOX
+       ===================================================================== -->
+  <!-- Quick-Read Article Modal -->
+  <div id="modal-reader" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
+    <div
+      id="modal-reader-panel"
+      class="w-full max-w-2xl bg-white dark:bg-[#0B1120] h-full overflow-y-auto border-l border-slate-200 dark:border-white/10 flex flex-col shadow-2xl"
+    ></div>
+  </div>
+
+  <!-- Saved Bookmarks Drawer -->
+  <div id="modal-bookmarks" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+    <div
+      id="modal-bookmarks-panel"
+      class="w-full max-w-md bg-white dark:bg-[#0B1120] h-full p-6 overflow-y-auto border-l border-slate-200 dark:border-white/10 shadow-2xl"
+    ></div>
+  </div>
+
+  <!-- Country Intelligence Drawer (REST Countries) -->
+  <div id="modal-country" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+    <div
+      id="modal-country-panel"
+      class="w-full max-w-md bg-white dark:bg-[#0B1120] h-full p-6 overflow-y-auto border-l border-slate-200 dark:border-white/10 shadow-2xl"
+    ></div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div
+    id="toast-box"
+    class="hidden fixed top-16 right-4 z-50 px-4 py-2.5 rounded-lg bg-slate-950 text-cyan-300 border border-cyan-500/40 font-mono text-xs shadow-xl"
+  ></div>
+
+  <!-- =====================================================================
+       9. COMPLETE APPLICATION JAVASCRIPT
+       ===================================================================== -->
+  <script>
+    /* ========================================================================
+       A. CONSTANTS & APPLICATION STATE
+       ======================================================================== */
+    const CACHE_PREFIX = 'aether_html_v1_';
+    const CACHE_TTL_MS = 12 * 60 * 1000; // 12 minutes
+    const BOOKMARKS_KEY = 'aether_html_bookmarks_v1';
+    const THEME_KEY = 'aether_html_theme_v1';
+
+    const DEFAULT_LOCATION = {
+      city: 'Kolkata',
+      region: 'West Bengal',
+      country: 'India',
+      countryCode: 'IN',
+      lat: 22.5726,
+      lon: 88.3639,
+      currency: 'INR',
+      timezone: 'Asia/Kolkata',
+    };
+
+    const CATEGORIES = [
+      { id: 'top', label: 'Top Pulse' },
+      { id: 'india', label: 'India & Local' },
+      { id: 'world', label: 'World & Tech' },
+      { id: 'markets', label: 'Markets & Crypto' },
+      { id: 'aqi', label: 'AQI & Earth Alerts' },
+      { id: 'cinema', label: 'Cinema & Radio' },
+      { id: 'books', label: 'Books & eBooks' },
+      { id: 'holidays', label: 'Holidays & History' },
+      { id: 'culture', label: 'Culture & Art' },
+    ];
+
+    const INDIA_METROS = [
+      { name: 'Kolkata', state: 'West Bengal', lat: 22.5726, lon: 88.3639 },
+      { name: 'New Delhi', state: 'Delhi NCR', lat: 28.6139, lon: 77.2090 },
+      { name: 'Mumbai', state: 'Maharashtra', lat: 19.0760, lon: 72.8777 },
+      { name: 'Bengaluru', state: 'Karnataka', lat: 12.9716, lon: 77.5946 },
+      { name: 'Chennai', state: 'Tamil Nadu', lat: 13.0827, lon: 80.2707 },
+      { name: 'Hyderabad', state: 'Telangana', lat: 17.3850, lon: 78.4867 },
+    ];
+
+    const BOOK_FILTERS = [
+      { id: 'trending', label: 'Trending Daily', query: '' },
+      { id: 'india', label: 'India', query: 'india history society' },
+      { id: 'psychology', label: 'Psychology', query: 'psychology cognitive science' },
+      { id: 'technology', label: 'Technology', query: 'artificial intelligence computing' },
+      { id: 'history', label: 'History', query: 'world history civilization' },
+      { id: 'fiction', label: 'Fiction', query: 'modern literary fiction' },
+    ];
+
+    const WORD_OF_DAY_POOL = [
+      'zeitgeist', 'ephemeral', 'perspicacious', 'serendipity', 'equanimity',
+      'ubiquitous', 'sanguine', 'luminous', 'resilience', 'eloquence',
+      'catalyst', 'meridian', 'synthesis', 'verisimilitude',
+    ];
+
+    const GEOPOLITICS_CODES = [
+      { code: 'IN', label: 'India' },
+      { code: 'US', label: 'United States' },
+      { code: 'GB', label: 'United Kingdom' },
+      { code: 'JP', label: 'Japan' },
+      { code: 'SG', label: 'Singapore' },
+      { code: 'DE', label: 'Germany' },
+      { code: 'AU', label: 'Australia' },
+      { code: 'AE', label: 'UAE' },
+    ];
+
+    // Centralized reactive-style state object
+    const state = {
+      darkMode: true,
+      visitorLoc: { ...DEFAULT_LOCATION },
+      regionMode: 'local', // 'local' | 'india' | 'global'
+      activeCat: 'top',
+      searchQuery: '',
+      bookmarks: [],
+      loading: true,
+      lastSynced: null,
+
+      // News & Telemetry Data
+      newsFeeds: { indiaLocal: [], world: [], space: [] },
+      articlesById: new Map(),
+      markets: { forex: null, crypto: [] },
+      aqiList: [],
+      quakes: [],
+      spacex: null,
+      hnTab: 'top',
+      hnItems: [],
+
+      // Cinema, Radio & Quiz
+      itunesQuery: 'India',
+      itunesMedia: 'movie',
+      itunesItems: [],
+      tvShows: [],
+      anime: [],
+      radioStations: [],
+      currentStation: null,
+      isPlaying: false,
+      isMuted: false,
+      trivia: [],
+      triviaIdx: 0,
+      triviaScore: 0,
+      triviaPicked: null,
+
+      // Books & Word of Day
+      bookFilter: 'trending',
+      bookQuery: '',
+      books: [],
+      ebooks: [],
+      wordData: null,
+
+      // Holidays, History & Fine Art
+      worldHolidays: [],
+      localHolidays: [],
+      historyEvents: [],
+      archives: [],
+      artworks: [],
+      artIdx: 0,
+
+      // Currency Converter
+      fxAmount: '1000',
+      fxFrom: 'USD',
+      fxTo: 'INR',
+    };
+
+    /* ========================================================================
+       B. UTILITY, CACHING & SANITIZATION HELPERS
+       ======================================================================== */
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function decodeHtml(str = '') {
+      if (!str) return '';
+      const txt = document.createElement('textarea');
+      txt.innerHTML = String(str).replace(/<[^>]*>?/gm, '');
+      return txt.value.trim();
+    }
+
+    function getFallbackImage(category = 'AETHER', source = 'PULSE') {
+      const paletteMap = {
+        India: ['431407', 'fb923c'],
+        Local: ['083344', '22d3ee'],
+        World: ['172554', '60a5fa'],
+        Tech: ['1e1b4b', '818cf8'],
+        Space: ['0c4a6e', '38bdf8'],
+        Markets: ['064e3b', '34d399'],
+        Culture: ['4c1d95', 'c084fc'],
+      };
+      const [bg, fg] = paletteMap[category] || ['0f172a', '22d3ee'];
+      const label = encodeURIComponent(`${String(category).toUpperCase()} • ${String(source).slice(0, 18)}`);
+      return `https://placehold.co/800x450/${bg}/${fg}?text=${label}`;
+    }
+
+    function getCached(key) {
+      try {
+        const raw = localStorage.getItem(CACHE_PREFIX + key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.ts > CACHE_TTL_MS) {
+          localStorage.removeItem(CACHE_PREFIX + key);
+          return null;
+        }
+        return parsed.data;
+      } catch {
+        return null;
+      }
+    }
+
+    function setCached(key, data) {
+      try {
+        localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
+      } catch {
+        // Ignore quota errors
+      }
+    }
+
+    async function fetchJson(url, timeoutMs = 9000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
+    async function cachedFetch(key, fetcher, force = false) {
+      if (!force) {
+        const hit = getCached(key);
+        if (hit !== null) return hit;
+      }
+      const data = await fetcher();
+      if (data !== null && data !== undefined) setCached(key, data);
+      return data;
+    }
+
+    function parseGdeltDate(seendate) {
+      if (!seendate || seendate.length < 15) return new Date().toISOString();
+      return `${seendate.slice(0, 4)}-${seendate.slice(4, 6)}-${seendate.slice(6, 8)}T${seendate.slice(9, 11)}:${seendate.slice(11, 13)}:${seendate.slice(13, 15)}Z`;
+    }
+
+    function timeAgo(input) {
+      if (!input) return 'Live';
+      const date = typeof input === 'number'
+        ? new Date(input > 1e12 ? input : input * 1000)
+        : new Date(input);
+      if (isNaN(date.getTime())) return 'Recent';
+      const sec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+      if (sec < 60) return 'Just now';
+      const mins = Math.floor(sec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days < 7) return `${days}d ago`;
+      return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    function extractDomain(url = '') {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return 'pulse.wire';
+      }
+    }
+
+    function countryFlag(code = '') {
+      if (!code || code.length !== 2) return '🌐';
+      return code.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
+    }
+
+    function getAqiSeverity(aqi) {
+      if (aqi == null || isNaN(aqi)) return { label: 'N/A', bar: 'w-1/12 bg-slate-500', badge: 'bg-slate-500/20 text-slate-300 border-slate-500/30', dot: 'bg-slate-400' };
+      if (aqi <= 50) return { label: 'Good', bar: 'w-1/5 bg-emerald-400', badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', dot: 'bg-emerald-400' };
+      if (aqi <= 100) return { label: 'Moderate', bar: 'w-2/5 bg-amber-400', badge: 'bg-amber-500/15 text-amber-400 border-amber-500/30', dot: 'bg-amber-400' };
+      if (aqi <= 150) return { label: 'Poor', bar: 'w-3/5 bg-orange-500', badge: 'bg-orange-500/15 text-orange-400 border-orange-500/30', dot: 'bg-orange-500' };
+      if (aqi <= 200) return { label: 'Unhealthy', bar: 'w-4/5 bg-red-500', badge: 'bg-red-500/15 text-red-400 border-red-500/30', dot: 'bg-red-500' };
+      return { label: 'Hazardous', bar: 'w-full bg-purple-500', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40', dot: 'bg-purple-500' };
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2200);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Link copied to clipboard');
+      } catch {
+        showToast('Unable to copy link');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function registerArticles(list) {
+      (list || []).forEach((a) => {
+        if (a && a.id) state.articlesById.set(a.id, a);
+      });
+    }
+
+    function isBookmarked(id) {
+      return state.bookmarks.some((b) => b.id === id);
+    }
+
+    function toggleBookmarkById(id) {
+      const art = state.articlesById.get(id) || state.bookmarks.find((b) => b.id === id);
+      if (!art) return;
+      if (isBookmarked(id)) {
+        state.bookmarks = state.bookmarks.filter((b) => b.id !== id);
+        showToast('Removed from Saved Dossier');
+      } else {
+        state.bookmarks = [art, ...state.bookmarks];
+        showToast('Saved to Dossier');
+      }
+      try {
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(state.bookmarks));
+      } catch {}
+      updateBookmarksBadge();
+      renderMain();
+    }
+
+    /* ========================================================================
+       C. ZERO-AUTH PUBLIC API FETCHERS
+       ======================================================================== */
+    async function detectVisitorLocation() {
+      try {
+        const d = await fetchJson('https://ipwho.is/', 5000);
+        if (d && d.success !== false && d.city && d.latitude && d.longitude) {
+          return {
+            city: d.city,
+            region: d.region || d.country,
+            country: d.country || 'India',
+            countryCode: d.country_code || 'IN',
+            lat: Number(d.latitude),
+            lon: Number(d.longitude),
+            currency: d.currency?.code || 'INR',
+            timezone: d.timezone?.id || 'Asia/Kolkata',
+          };
+        }
+      } catch {}
+      try {
+        const d2 = await fetchJson('https://ip-info.com/json', 4000);
+        if (d2 && d2.city) {
+          return {
+            city: d2.city,
+            region: d2.region || d2.country,
+            country: d2.country || 'India',
+            countryCode: d2.countryCode || 'IN',
+            lat: Number(d2.lat || DEFAULT_LOCATION.lat),
+            lon: Number(d2.lon || DEFAULT_LOCATION.lon),
+            currency: d2.currency || 'INR',
+            timezone: d2.timezone || 'Asia/Kolkata',
+          };
+        }
+      } catch {}
+      return { ...DEFAULT_LOCATION };
+    }
+
+    async function fetchGdeltNews(query, categoryLabel) {
+      try {
+        const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&maxrecords=16&format=json`;
+        const data = await fetchJson(url, 8500);
+        return (data?.articles || [])
+          .filter((a) => a.title && a.url)
+          .map((a, idx) => ({
+            id: `gdelt_${categoryLabel}_${idx}_${a.seendate || idx}`,
+            title: decodeHtml(a.title),
+            summary: `Live global intelligence dispatch from ${a.domain || 'GDELT Wire'} (${a.sourcecountry || 'International'}). Click to inspect or open the original source.`,
+            imageUrl: a.socialimage || '',
+            source: a.domain || 'GDELT Global',
+            category: categoryLabel,
+            publishedAt: parseGdeltDate(a.seendate),
+            url: a.url,
+            country: a.sourcecountry || 'Global',
+          }));
+      } catch {
+        return [];
+      }
+    }
+
+    async function fetchInshorts(category = 'national') {
+      try {
+        const data = await fetchJson(`https://inshortsapi.vercel.app/news?category=${category}`, 4500);
+        if (!Array.isArray(data?.data)) return [];
+        return data.data.slice(0, 8).map((item, idx) => ({
+          id: `inshorts_${category}_${item.id || idx}`,
+          title: decodeHtml(item.title),
+          summary: decodeHtml(item.content),
+          imageUrl: item.imageUrl || '',
+          source: 'Inshorts India',
+          category: 'India',
+          publishedAt: item.date ? new Date(`${item.date} ${item.time || ''}`).toISOString() : new Date().toISOString(),
+          url: item.readMoreUrl || item.url || 'https://inshorts.com',
+          country: 'India',
+        }));
+      } catch {
+        return [];
+      }
+    }
+
+    async function fetchSpaceflightNews() {
+      try {
+        const data = await fetchJson('https://api.spaceflightnewsapi.net/v4/articles/?limit=12', 8500);
+        return (data?.results || []).map((a) => ({
+          id: `space_${a.id}`,
+          title: a.title,
+          summary: decodeHtml(a.summary),
+          imageUrl: a.image_url || '',
+          source: a.news_site || 'Spaceflight News',
+          category: 'Space',
+          publishedAt: a.published_at,
+          url: a.url,
+          country: 'Global',
+        }));
+      } catch {
+        return [];
+      }
+    }
+
+    async function fetchHackerNews(mode = 'top') {
+      const map = { top: 'topstories', latest: 'newstories', best: 'beststories' };
+      const ids = await fetchJson(`https://hacker-news.firebaseio.com/v0/${map[mode] || 'topstories'}.json`);
+      const slice = (ids || []).slice(0, 10);
+      const settled = await Promise.allSettled(
+        slice.map((id) => fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, 5500))
+      );
+      return settled
+        .filter((r) => r.status === 'fulfilled' && r.value?.title)
+        .map((r) => {
+          const it = r.value;
+          const url = it.url || `https://news.ycombinator.com/item?id=${it.id}`;
+          return {
+            id: `hn_${it.id}`,
+            title: it.title,
+            summary: `Trending Hacker News technology thread with ${it.score || 0} upvotes and ${it.descendants || 0} comments by ${it.by || 'contributor'}.`,
+            imageUrl: '',
+            source: 'Hacker News',
+            category: 'Tech',
+            publishedAt: (it.time || Math.floor(Date.now() / 1000)) * 1000,
+            url,
+            score: it.score || 0,
+            comments: it.descendants || 0,
+            domain: extractDomain(url),
+          };
+        });
+    }
+
+    async function fetchForexAndCrypto() {
+      const [forexRes, cryptoRes] = await Promise.allSettled([
+        fetchJson('https://api.frankfurter.app/latest?from=USD', 8000),
+        (async () => {
+          try {
+            const cp = await fetchJson('https://api.coinpaprika.com/v1/tickers?limit=10', 7000);
+            if (Array.isArray(cp) && cp.length > 0) {
+              return cp.slice(0, 10).map((c) => ({
+                id: c.id,
+                rank: c.rank,
+                name: c.name,
+                symbol: c.symbol,
+                priceUsd: c.quotes?.USD?.price || 0,
+                change24h: c.quotes?.USD?.percent_change_24h || 0,
+                marketCap: c.quotes?.USD?.market_cap || 0,
+              }));
+            }
+          } catch {}
+          const cl = await fetchJson('https://api.coinlore.net/api/tickers/?limit=10', 7000);
+          return (cl?.data || []).slice(0, 10).map((c) => ({
+            id: c.id,
+            rank: Number(c.rank),
+            name: c.name,
+            symbol: c.symbol,
+            priceUsd: Number(c.price_usd || 0),
+            change24h: Number(c.percent_change_24h || 0),
+            marketCap: Number(c.market_cap_usd || 0),
+          }));
+        })(),
+      ]);
+
+      const fk = forexRes.status === 'fulfilled' ? forexRes.value : null;
+      const forex = fk
+        ? { date: fk.date, rates: { USD: 1, ...fk.rates } }
+        : { date: 'Live', rates: { USD: 1, INR: 84.5, EUR: 0.92, GBP: 0.79, JPY: 152, AUD: 1.54, CAD: 1.39 } };
+
+      return { forex, crypto: cryptoRes.status === 'fulfilled' ? cryptoRes.value : [] };
+    }
+
+    async function fetchCityAqiWeather(cityObj) {
+      const [aqi, weather] = await Promise.all([
+        fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${cityObj.lat}&longitude=${cityObj.lon}&current=us_aqi,pm2_5,pm10`, 8000),
+        fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${cityObj.lat}&longitude=${cityObj.lon}&current_weather=true`, 8000),
+      ]);
+      return {
+        ...cityObj,
+        aqi: Math.round(aqi?.current?.us_aqi ?? 0),
+        pm25: Number(aqi?.current?.pm2_5 ?? 0).toFixed(1),
+        pm10: Number(aqi?.current?.pm10 ?? 0).toFixed(1),
+        temp: Math.round(weather?.current_weather?.temperature ?? 0),
+        wind: Math.round(weather?.current_weather?.windspeed ?? 0),
+      };
+    }
+
+    /* ========================================================================
+       D. TEMPLATE RENDERERS
+       ======================================================================== */
+    function renderSectionHeading(eyebrow, title, rightHtml = '') {
+      return `
+        <div class="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/10">
+          <div>
+            <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>
+              ${escapeHtml(eyebrow)}
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-0.5 text-slate-900 dark:text-white">
+              ${escapeHtml(title)}
+            </h2>
+          </div>
+          ${rightHtml}
+        </div>
+      `;
+    }
+
+    function renderNewsCard(art, compact = false) {
+      const saved = isBookmarked(art.id);
+      const fallback = getFallbackImage(art.category, art.source);
+      const imgSrc = art.imageUrl || fallback;
+
+      return `
+        <article
+          data-open-article="${escapeHtml(art.id)}"
+          class="group cursor-pointer glass-card rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-cyan-500/50 hover:-translate-y-0.5"
+        >
+          <div>
+            <div class="relative aspect-video overflow-hidden bg-slate-900">
+              <img
+                src="${escapeHtml(imgSrc)}"
+                alt="${escapeHtml(art.title)}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${fallback}';"
+                class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              />
+              <span class="absolute top-3 left-3 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-widest bg-slate-950/80 text-cyan-300 border border-cyan-500/30 backdrop-blur-md rounded">
+                ${escapeHtml(art.category)}
+              </span>
+              <button
+                type="button"
+                data-bookmark-id="${escapeHtml(art.id)}"
+                aria-label="Bookmark"
+                class="absolute top-3 right-3 p-1.5 rounded-lg backdrop-blur-md transition-colors ${saved ? 'bg-red-500 text-white' : 'bg-slate-950/65 text-white hover:bg-slate-900'}"
+              >
+                <i data-lucide="bookmark" class="w-3.5 h-3.5" ${saved ? 'fill="currentColor"' : ''}></i>
+              </button>
+            </div>
+
+            <div class="${compact ? 'p-3.5' : 'p-4 sm:p-5'}">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-2">
+                <span class="text-red-500 dark:text-red-400 font-semibold uppercase truncate max-w-[140px]">
+                  ${escapeHtml(art.source)}
+                </span>
+                <span>•</span>
+                <span>${timeAgo(art.publishedAt)}</span>
+              </div>
+              <h3 class="font-serif font-bold text-slate-900 dark:text-slate-100 group-hover:text-cyan-500 transition-colors leading-snug ${compact ? 'text-base line-clamp-2' : 'text-lg sm:text-xl line-clamp-3'}">
+                ${escapeHtml(art.title)}
+              </h3>
+              ${!compact && art.summary ? `<p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(art.summary)}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="px-4 sm:px-5 py-3 border-t border-slate-200/70 dark:border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            <span class="truncate max-w-[70%]">${escapeHtml(art.country || 'Global Wire')}</span>
+            <span class="inline-flex items-center gap-1 text-cyan-600 dark:text-cyan-400 font-semibold">
+              Inspect <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHeroGrid(articles) {
+      if (!articles || articles.length === 0) return '';
+      const lead = articles[0];
+      const secondary = articles.slice(1, 3);
+      const wire = articles.slice(3, 8);
+      const leadFallback = getFallbackImage(lead.category, lead.source);
+      const saved = isBookmarked(lead.id);
+
+      return `
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Full-Bleed Lead Story -->
+          <div
+            data-open-article="${escapeHtml(lead.id)}"
+            class="lg:col-span-6 group cursor-pointer relative rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 min-h-[380px] sm:min-h-[480px] flex flex-col justify-end bg-slate-950"
+          >
+            <div class="absolute inset-0">
+              <img
+                src="${escapeHtml(lead.imageUrl || leadFallback)}"
+                alt="${escapeHtml(lead.title)}"
+                onerror="this.onerror=null;this.src='${leadFallback}';"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/70 to-transparent"></div>
+            </div>
+
+            <button
+              type="button"
+              data-bookmark-id="${escapeHtml(lead.id)}"
+              class="absolute top-4 right-4 z-10 p-2 rounded-lg backdrop-blur-md transition-colors ${saved ? 'bg-red-500 text-white' : 'bg-black/50 text-white hover:bg-black/80'}"
+            >
+              <i data-lucide="bookmark" class="w-4 h-4" ${saved ? 'fill="currentColor"' : ''}></i>
+            </button>
+
+            <div class="relative z-10 p-6 sm:p-8 text-white">
+              <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-red-600 text-white text-[10px] font-mono font-bold uppercase tracking-widest rounded">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                  BREAKING LEAD
+                </span>
+                <span class="text-xs font-mono text-cyan-300 uppercase">${escapeHtml(lead.category)} • ${escapeHtml(lead.source)}</span>
+                <span class="text-xs font-mono text-slate-400">${timeAgo(lead.publishedAt)}</span>
+              </div>
+              <h2 class="font-serif font-bold text-2xl sm:text-4xl leading-tight group-hover:text-cyan-300 transition-colors">
+                ${escapeHtml(lead.title)}
+              </h2>
+              <p class="mt-3 text-sm text-slate-300 line-clamp-3 max-w-2xl leading-relaxed">
+                ${escapeHtml(lead.summary)}
+              </p>
+            </div>
+          </div>
+
+          <!-- 2 Secondary Feature Cards -->
+          <div class="lg:col-span-3 flex flex-col gap-6">
+            ${secondary.map((a) => renderNewsCard(a, true)).join('')}
+          </div>
+
+          <!-- Live Wire Rapid-Update Column -->
+          <div class="lg:col-span-3 glass-card rounded-xl p-5 flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2 text-slate-900 dark:text-white">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                Live Wire
+              </h3>
+              <span class="text-[10px] font-mono text-cyan-500 uppercase">GDELT • SPACE</span>
+            </div>
+            <div class="flex-1 divide-y divide-slate-200/70 dark:divide-white/10">
+              ${wire.map((item, idx) => `
+                <div data-open-article="${escapeHtml(item.id)}" class="group cursor-pointer py-3 first:pt-0 last:pb-0">
+                  <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 mb-1">
+                    <span class="text-cyan-600 dark:text-cyan-400 font-semibold uppercase">0${idx + 1} // ${escapeHtml(item.category)}</span>
+                    <span>${timeAgo(item.publishedAt)}</span>
+                  </div>
+                  <h4 class="font-serif font-bold text-sm leading-snug text-slate-900 dark:text-slate-100 group-hover:text-cyan-500 line-clamp-2 transition-colors">
+                    ${escapeHtml(item.title)}
+                  </h4>
+                  <div class="mt-1 text-[10px] font-mono text-slate-500 truncate">${escapeHtml(item.source)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderMarketsSection() {
+      const forex = state.markets.forex;
+      const crypto = state.markets.crypto || [];
+      const inrRate = forex?.rates?.INR || 84.5;
+      const baseCurs = ['INR', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD'];
+      const vCur = state.visitorLoc.currency;
+      const featured = vCur && !baseCurs.includes(vCur) && forex?.rates?.[vCur] ? [vCur, ...baseCurs.slice(0, 5)] : baseCurs;
+      const allOpts = ['USD', ...featured];
+
+      const num = parseFloat(state.fxAmount);
+      let converted = '—';
+      if (!isNaN(num) && forex?.rates) {
+        const rFrom = forex.rates[state.fxFrom] || 1;
+        const rTo = forex.rates[state.fxTo] || 1;
+        converted = ((num / rFrom) * rTo).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      }
+
+      return `
+        <section class="space-y-6">
+          ${renderSectionHeading('Zero-Auth Financial Telemetry', 'Markets, Forex & Digital Assets', '<span class="text-xs font-mono text-slate-500">Frankfurter ECB • CoinPaprika</span>')}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Forex & Converter -->
+            <div class="lg:col-span-5 glass-card rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                    <i data-lucide="dollar-sign" class="w-4 h-4 text-cyan-500"></i>
+                    Live Forex (1 USD Base)
+                  </h3>
+                  <span class="text-[11px] font-mono text-slate-500">${escapeHtml(forex?.date || 'Live')}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  ${featured.map((cur) => {
+                    const rate = forex?.rates?.[cur];
+                    const hl = cur === 'INR' || cur === vCur;
+                    return `
+                      <div class="p-3 rounded-lg border ${hl ? 'bg-cyan-500/10 border-cyan-500/30' : 'bg-slate-100/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10'}">
+                        <div class="text-[10px] font-mono font-bold text-slate-500">USD/${cur}</div>
+                        <div class="font-mono text-lg font-bold mt-0.5">${rate ? rate.toFixed(cur === 'JPY' ? 1 : 2) : '—'}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="mt-6 pt-5 border-t border-slate-200 dark:border-white/10">
+                <div class="text-xs font-mono font-bold uppercase tracking-wider mb-3 flex items-center gap-1.5 text-cyan-500">
+                  <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                  Interactive Currency Converter
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="fx-amount" type="number" value="${escapeHtml(state.fxAmount)}" class="px-3 py-2 text-sm font-mono bg-slate-100 dark:bg-slate-900/80 border border-slate-300 dark:border-white/10 rounded-lg focus:outline-none focus:border-cyan-400" />
+                  <select id="fx-from" class="px-3 py-2 text-sm font-mono bg-slate-100 dark:bg-slate-900/80 border border-slate-300 dark:border-white/10 rounded-lg">
+                    ${allOpts.map((c) => `<option value="${c}" ${state.fxFrom === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                  <select id="fx-to" class="px-3 py-2 text-sm font-mono bg-slate-100 dark:bg-slate-900/80 border border-slate-300 dark:border-white/10 rounded-lg">
+                    ${allOpts.map((c) => `<option value="${c}" ${state.fxTo === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="mt-3 p-3 rounded-lg bg-slate-950 text-white flex items-center justify-between font-mono border border-cyan-500/30">
+                  <span class="text-xs text-slate-400">${escapeHtml(state.fxAmount || '0')} ${state.fxFrom} =</span>
+                  <span id="fx-result" class="text-base font-bold text-cyan-400">${converted} ${state.fxTo}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Crypto Table -->
+            <div class="lg:col-span-7 glass-card rounded-xl p-5 overflow-x-auto">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-cyan-500"></i>
+                  Top 10 Cryptocurrencies (USD &amp; INR)
+                </h3>
+                <span class="text-[11px] font-mono text-slate-500">Live 24h Delta</span>
+              </div>
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-white/10 text-[10px] font-mono uppercase text-slate-500">
+                    <th class="py-2 pr-2">#</th>
+                    <th class="py-2 pr-3">Asset</th>
+                    <th class="py-2 pr-3 text-right">USD</th>
+                    <th class="py-2 pr-3 text-right hidden sm:table-cell">INR</th>
+                    <th class="py-2 pr-3 text-right">24h</th>
+                    <th class="py-2 text-right hidden md:table-cell">Mkt Cap</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200/60 dark:divide-white/5 font-mono text-xs">
+                  ${crypto.map((c) => {
+                    const pos = c.change24h >= 0;
+                    const priceInr = c.priceUsd * inrRate;
+                    return `
+                      <tr class="hover:bg-slate-100/60 dark:hover:bg-white/[0.03]">
+                        <td class="py-2.5 pr-2 text-slate-500">${c.rank}</td>
+                        <td class="py-2.5 pr-3">
+                          <span class="font-sans font-semibold text-slate-900 dark:text-white mr-1.5">${escapeHtml(c.name)}</span>
+                          <span class="text-[10px] text-slate-500">${escapeHtml(c.symbol)}</span>
+                        </td>
+                        <td class="py-2.5 pr-3 text-right font-semibold">$${c.priceUsd < 1 ? c.priceUsd.toFixed(4) : c.priceUsd.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                        <td class="py-2.5 pr-3 text-right text-slate-500 hidden sm:table-cell">₹${priceInr < 100 ? priceInr.toFixed(2) : Math.round(priceInr).toLocaleString('en-IN')}</td>
+                        <td class="py-2.5 pr-3 text-right">
+                          <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${pos ? 'bg-emerald-500/15 text-emerald-500' : 'bg-red-500/15 text-red-400'}">
+                            ${pos ? '+' : ''}${c.change24h.toFixed(1)}%
+                          </span>
+                        </td>
+                        <td class="py-2.5 text-right text-slate-500 hidden md:table-cell">$${(c.marketCap / 1e9).toFixed(1)}B</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAqiEarthSection() {
+      const sx = state.spacex;
+      return `
+        <section class="space-y-8">
+          ${renderSectionHeading('Atmospheric, Seismic & Orbital Telemetry', 'Hyper-Local AQI & Live Earth Alerts', '<span class="text-xs font-mono text-slate-500">Open-Meteo • USGS • SpaceX v4</span>')}
+
+          <!-- AQI Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.aqiList.map((city) => {
+              const sev = getAqiSeverity(city.aqi);
+              return `
+                <div class="glass-card rounded-xl p-4 flex flex-col justify-between ${city.isVisitor ? 'ring-1 ring-cyan-500/60' : ''}">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-cyan-500"></i>
+                        <h3 class="font-serif font-bold text-lg">${escapeHtml(city.name)}</h3>
+                        ${city.isVisitor ? '<span class="px-1.5 py-0.5 text-[9px] font-mono uppercase bg-cyan-500/20 text-cyan-400 rounded">Your City</span>' : ''}
+                      </div>
+                      <p class="text-xs text-slate-500">${escapeHtml(city.state)}</p>
+                    </div>
+                    <div class="text-right font-mono">
+                      <div class="text-xl font-bold">${city.temp}°C</div>
+                      <div class="text-[10px] text-slate-500">${city.wind} km/h wind</div>
+                    </div>
+                  </div>
+                  <div class="mt-4 space-y-2">
+                    <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                      <div class="h-full rounded-full ${sev.bar}"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                      <span class="px-2 py-0.5 rounded border text-[11px] font-bold ${sev.badge}">AQI ${city.aqi} · ${sev.label}</span>
+                      <div class="text-[11px] text-slate-500 flex gap-2">
+                        <span>PM2.5: <strong class="text-slate-900 dark:text-slate-200">${city.pm25}</strong></span>
+                        <span>PM10: <strong class="text-slate-900 dark:text-slate-200">${city.pm10}</strong></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- USGS Earthquakes + SpaceX Launch -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 glass-card rounded-xl p-5">
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
+                <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-red-500"></i>
+                  USGS Live Seismic Alerts (M4.5+ Past 24h)
+                </h3>
+                <span class="text-[10px] font-mono text-slate-500">${state.quakes.length} events</span>
+              </div>
+              <div class="space-y-2.5">
+                ${state.quakes.map((q) => {
+                  const mag = Number(q.properties?.mag || 0);
+                  const depth = Number(q.geometry?.coordinates?.[2] || 0).toFixed(1);
+                  const magCls = mag >= 6 ? 'bg-red-600 text-white' : mag >= 5 ? 'bg-orange-500/20 text-orange-400' : 'bg-amber-500/20 text-amber-400';
+                  return `
+                    <a href="${escapeHtml(q.properties?.url || '#')}" target="_blank" rel="noreferrer" class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-100/70 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/5 hover:border-red-500/40 transition-colors">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="shrink-0 px-2 py-1 font-mono text-xs font-bold rounded ${magCls}">M ${mag.toFixed(1)}</span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold truncate">${escapeHtml(q.properties?.place || 'Seismic Event')}</div>
+                          <div class="text-[10px] font-mono text-slate-500">Depth ${depth} km • ${timeAgo(q.properties?.time)}</div>
+                        </div>
+                      </div>
+                      <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                    </a>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 glass-card rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
+                  <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                    <i data-lucide="rocket" class="w-4 h-4 text-cyan-500"></i>
+                    SpaceX Orbital Mission Log
+                  </h3>
+                  <span class="text-[10px] font-mono text-emerald-500 font-bold">LIVE TELEMETRY</span>
+                </div>
+                ${sx ? `
+                  <div class="space-y-4">
+                    <div class="flex items-center gap-4">
+                      ${sx.links?.patch?.small ? `<img src="${escapeHtml(sx.links.patch.small)}" alt="${escapeHtml(sx.name)}" class="w-16 h-16 object-contain shrink-0" />` : ''}
+                      <div>
+                        <div class="text-[10px] font-mono uppercase text-cyan-500">Flight #${sx.flight_number}</div>
+                        <h4 class="font-serif font-bold text-xl">${escapeHtml(sx.name)}</h4>
+                        <div class="text-xs font-mono text-slate-500 mt-0.5">
+                          ${new Date(sx.date_utc).toLocaleDateString('en-US', { dateStyle: 'medium' })} •
+                          <span class="${sx.success ? 'text-emerald-400' : 'text-amber-400'}">${sx.success ? 'Mission Success' : 'Completed'}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-4">
+                      ${escapeHtml(sx.details || 'Orbital payload deployment recorded via SpaceX v4 public telemetry.')}
+                    </p>
+                  </div>
+                ` : '<div class="h-32 shimmer-bg rounded-lg"></div>'}
+              </div>
+              ${sx?.links?.webcast ? `
+                <a href="${escapeHtml(sx.links.webcast)}" target="_blank" rel="noreferrer" class="mt-4 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-mono font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/25 transition-colors">
+                  Watch Launch Webcast <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              ` : ''}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderHackerNewsSection() {
+      return `
+        <section class="glass-card rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
+            <div class="flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4 text-cyan-500"></i>
+              <h3 class="font-mono text-xs font-bold uppercase tracking-widest">Hacker News Tech &amp; Startup Wire</h3>
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-200 dark:border-white/10 p-0.5">
+              ${['top', 'latest', 'best'].map((m) => `
+                <button type="button" data-hn-tab="${m}" class="px-2.5 py-1 text-[10px] font-mono uppercase rounded ${state.hnTab === m ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'}">
+                  ${m}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${state.hnItems.map((st, i) => `
+              <div data-open-article="${escapeHtml(st.id)}" class="group cursor-pointer p-3 rounded-lg bg-slate-100/70 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/5 hover:border-cyan-500/40 flex gap-3 transition-colors">
+                <span class="font-mono text-xs font-bold text-slate-400 w-5 shrink-0">${String(i + 1).padStart(2, '0')}</span>
+                <div class="min-w-0 flex-1">
+                  <h4 class="font-serif font-bold text-sm group-hover:text-cyan-500 line-clamp-2">${escapeHtml(st.title)}</h4>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-2.5 text-[10px] font-mono text-slate-500">
+                    <span class="px-1.5 py-0.5 bg-slate-200 dark:bg-white/10 rounded">${escapeHtml(st.domain)}</span>
+                    <span class="text-orange-500">▲ ${st.score}</span>
+                    <span>💬 ${st.comments}</span>
+                    <span>${timeAgo(st.publishedAt)}</span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCinemaRadioSection() {
+      const activeQ = state.trivia[state.triviaIdx];
+      return `
+        <section class="space-y-8">
+          ${renderSectionHeading('Cinema, Broadcast & Interactive', 'Cinema, TV, Live Radio & Daily Quiz', '<span class="text-xs font-mono text-slate-500">iTunes • TVMaze • Jikan • Radio Browser</span>')}
+
+          <!-- iTunes Explorer -->
+          <div class="glass-card rounded-xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                <i data-lucide="film" class="w-4 h-4 text-cyan-500"></i>
+                iTunes Cinema &amp; Podcast Explorer (IN)
+              </h3>
+              <form id="itunes-form" class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-lg border border-slate-200 dark:border-white/10 p-0.5 text-[10px] font-mono">
+                  ${['movie', 'podcast'].map((m) => `
+                    <button type="button" data-itunes-media="${m}" class="px-2.5 py-1 uppercase rounded ${state.itunesMedia === m ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-500'}">${m}s</button>
+                  `).join('')}
+                </div>
+                <input id="itunes-input" type="text" value="${escapeHtml(state.itunesQuery)}" placeholder="Search films or podcasts..." class="px-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-white/10 rounded-lg focus:outline-none focus:border-cyan-400" />
+                <button type="submit" class="px-3 py-1.5 text-xs font-mono font-bold bg-cyan-500 text-slate-950 rounded-lg">Search</button>
+              </form>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+              ${state.itunesItems.map((it) => {
+                const fb = getFallbackImage('Culture', 'iTunes');
+                const art = it.artworkUrl100 ? it.artworkUrl100.replace('100x100', '400x400') : fb;
+                return `
+                  <a href="${escapeHtml(it.trackViewUrl || it.collectionViewUrl || '#')}" target="_blank" rel="noreferrer" class="group block rounded-lg overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-100/50 dark:bg-white/[0.02]">
+                    <div class="aspect-square overflow-hidden bg-slate-900">
+                      <img src="${escapeHtml(art)}" alt="${escapeHtml(it.trackName || it.collectionName)}" loading="lazy" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    </div>
+                    <div class="p-2">
+                      <div class="font-serif font-bold text-xs line-clamp-1 group-hover:text-cyan-400">${escapeHtml(it.trackName || it.collectionName)}</div>
+                      <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(it.primaryGenreName || '')}</div>
+                    </div>
+                  </a>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Live Radio + Open Trivia DB -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 glass-card rounded-xl p-5">
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
+                <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                  <i data-lucide="radio" class="w-4 h-4 text-red-500"></i>
+                  Live News &amp; Music Radio (${escapeHtml(state.visitorLoc.country)} &amp; India)
+                </h3>
+                <span class="text-[10px] font-mono text-cyan-500">Click to Stream</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${state.radioStations.slice(0, 8).map((st) => {
+                  const active = state.currentStation?.stationuuid === st.stationuuid;
+                  return `
+                    <button type="button" data-play-station="${escapeHtml(st.stationuuid)}" class="text-left p-3 rounded-lg border transition-all flex items-center justify-between gap-3 ${active ? 'bg-cyan-500/15 border-cyan-500/60' : 'bg-slate-100/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10 hover:border-cyan-500/40'}">
+                      <div class="min-w-0">
+                        <div class="font-semibold text-xs truncate">${escapeHtml(st.name)}</div>
+                        <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(st.countrycode || 'IN')} • ${st.bitrate || 128}kbps</div>
+                      </div>
+                      <div class="p-2 rounded-full shrink-0 ${active && state.isPlaying ? 'bg-red-500 text-white' : 'bg-cyan-500/20 text-cyan-400'}">
+                        <i data-lucide="${active && state.isPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Open Trivia DB -->
+            <div class="lg:col-span-5 glass-card rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
+                  <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-cyan-500"></i>
+                    Daily Newsroom Quiz
+                  </h3>
+                  <span class="px-2 py-0.5 text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-400 rounded">Score: ${state.triviaScore}/${state.trivia.length || 5}</span>
+                </div>
+                ${activeQ ? `
+                  <div class="space-y-3">
+                    <div class="text-[10px] font-mono uppercase text-slate-500">Q${state.triviaIdx + 1} of ${state.trivia.length} • ${escapeHtml(decodeHtml(activeQ.category))}</div>
+                    <p class="font-serif font-bold text-base leading-snug">${escapeHtml(decodeHtml(activeQ.question))}</p>
+                    <div class="space-y-2 pt-1">
+                      ${activeQ.options.map((opt, idx) => {
+                        const isCorrect = opt === activeQ.correct_answer;
+                        const isPicked = state.triviaPicked === opt;
+                        let cls = 'border-slate-200 dark:border-white/10 hover:border-cyan-500/50';
+                        if (state.triviaPicked) {
+                          if (isCorrect) cls = 'bg-emerald-500/20 border-emerald-500 text-emerald-400';
+                          else if (isPicked) cls = 'bg-red-500/20 border-red-500 text-red-400';
+                        }
+                        return `<button type="button" data-trivia-opt="${idx}" ${state.triviaPicked ? 'disabled' : ''} class="w-full text-left px-3 py-2 text-xs rounded-lg border transition-colors ${cls}">${escapeHtml(decodeHtml(opt))}</button>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                ` : `<div class="py-8 text-center text-xs text-slate-500">Quiz complete! Final Score: <strong>${state.triviaScore}/${state.trivia.length}</strong></div>`}
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200 dark:border-white/10 flex justify-between items-center">
+                <span class="text-[10px] font-mono text-slate-500">Open Trivia DB</span>
+                ${activeQ
+                  ? `<button type="button" id="btn-trivia-next" ${!state.triviaPicked ? 'disabled' : ''} class="px-3 py-1.5 text-xs font-mono font-bold bg-cyan-500 text-slate-950 rounded-lg disabled:opacity-40">${state.triviaIdx + 1 < state.trivia.length ? 'Next Question →' : 'Finish'}</button>`
+                  : `<button type="button" id="btn-trivia-reset" class="px-3 py-1.5 text-xs font-mono font-bold bg-cyan-500 text-slate-950 rounded-lg">Play Again</button>`}
+              </div>
+            </div>
+          </div>
+
+          <!-- TVMaze & Jikan Anime -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-xl p-5">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2 mb-4">
+                <i data-lucide="tv" class="w-4 h-4 text-cyan-500"></i>
+                Acclaimed Television (TVMaze)
+              </h3>
+              <div class="grid grid-cols-3 gap-3">
+                ${state.tvShows.slice(0, 3).map((s) => {
+                  const fb = getFallbackImage('Culture', 'TVMaze');
+                  return `
+                    <a href="${escapeHtml(s.url)}" target="_blank" rel="noreferrer" class="group block rounded-lg overflow-hidden border border-slate-200 dark:border-white/10">
+                      <div class="aspect-[2/3] bg-slate-900 overflow-hidden">
+                        <img src="${escapeHtml(s.image?.medium || fb)}" alt="${escapeHtml(s.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      </div>
+                      <div class="p-2">
+                        <div class="font-serif font-bold text-xs line-clamp-1 group-hover:text-cyan-400">${escapeHtml(s.name)}</div>
+                        <div class="text-[10px] font-mono text-slate-500">★ ${s.rating?.average || '—'}</div>
+                      </div>
+                    </a>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="glass-card rounded-xl p-5">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2 mb-4">
+                <i data-lucide="sparkles" class="w-4 h-4 text-cyan-500"></i>
+                Top Anime &amp; Pop Culture (Jikan)
+              </h3>
+              <div class="grid grid-cols-3 gap-3">
+                ${state.anime.slice(0, 3).map((a) => {
+                  const fb = getFallbackImage('Culture', 'Jikan');
+                  return `
+                    <a href="${escapeHtml(a.url)}" target="_blank" rel="noreferrer" class="group block rounded-lg overflow-hidden border border-slate-200 dark:border-white/10">
+                      <div class="aspect-[2/3] bg-slate-900 overflow-hidden">
+                        <img src="${escapeHtml(a.images?.jpg?.image_url || fb)}" alt="${escapeHtml(a.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      </div>
+                      <div class="p-2">
+                        <div class="font-serif font-bold text-xs line-clamp-1 group-hover:text-cyan-400">${escapeHtml(a.title)}</div>
+                        <div class="text-[10px] font-mono text-slate-500">★ ${a.score || '—'}</div>
+                      </div>
+                    </a>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderBooksSection() {
+      const wd = state.wordData;
+      const audioUrl = wd?.phonetics?.find((p) => p.audio)?.audio || '';
+      return `
+        <section class="space-y-8">
+          ${renderSectionHeading(
+            'Literature, Public-Domain eBooks & Lexicon',
+            'Books & Free eBooks Library',
+            `
+              <form id="books-search-form" class="flex gap-2">
+                <input id="books-search-input" type="text" value="${escapeHtml(state.bookQuery)}" placeholder="Search Open Library..." class="px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-white/10 rounded-lg" />
+                <button type="submit" class="px-3 py-1.5 text-xs font-mono font-bold bg-cyan-500 text-slate-950 rounded-lg">Find</button>
+              </form>
+            `
+          )}
+
+          <div class="space-y-4">
+            <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+              ${BOOK_FILTERS.map((f) => `
+                <button type="button" data-book-filter="${f.id}" class="shrink-0 px-3 py-1.5 text-xs font-mono rounded-lg border transition-colors ${state.bookFilter === f.id ? 'bg-cyan-500 text-slate-950 border-cyan-500 font-bold' : 'border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50'}">
+                  ${f.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex gap-4 overflow-x-auto pb-2 snap-x">
+              ${state.books.map((b) => {
+                const fb = getFallbackImage('Culture', 'Open Library');
+                const cover = b.cover ? `https://covers.openlibrary.org/b/id/${b.cover}-M.jpg` : fb;
+                return `
+                  <a href="https://openlibrary.org${escapeHtml(b.key)}" target="_blank" rel="noreferrer" class="group snap-start shrink-0 w-40 glass-card rounded-xl overflow-hidden flex flex-col hover:border-cyan-500/50 transition-colors">
+                    <div class="aspect-[2/3] bg-slate-900 overflow-hidden">
+                      <img src="${escapeHtml(cover)}" alt="${escapeHtml(b.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    </div>
+                    <div class="p-2.5 flex-1 flex flex-col justify-between">
+                      <div class="font-serif font-bold text-xs line-clamp-2 group-hover:text-cyan-400">${escapeHtml(b.title)}</div>
+                      <div class="mt-1 text-[10px] font-mono text-slate-500 truncate">${escapeHtml(b.author)}</div>
+                    </div>
+                  </a>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 glass-card rounded-xl p-5">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2 mb-4">
+                <i data-lucide="book-marked" class="w-4 h-4 text-cyan-500"></i>
+                Free Public-Domain eBooks (Gutendex / Project Gutenberg)
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${state.ebooks.map((eb) => {
+                  const fb = getFallbackImage('Culture', 'Gutendex');
+                  const readUrl = eb.formats?.['text/html'] || eb.formats?.['application/epub+zip'] || `https://www.gutenberg.org/ebooks/${eb.id}`;
+                  return `
+                    <a href="${escapeHtml(readUrl)}" target="_blank" rel="noreferrer" class="group p-3 rounded-lg bg-slate-100/60 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 hover:border-cyan-500/50 flex gap-3 transition-colors">
+                      <div class="w-12 aspect-[2/3] shrink-0 rounded overflow-hidden bg-slate-900">
+                        <img src="${escapeHtml(eb.formats?.['image/jpeg'] || fb)}" alt="${escapeHtml(eb.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover" />
+                      </div>
+                      <div class="min-w-0 flex-1 flex flex-col justify-between">
+                        <div class="font-serif font-bold text-xs line-clamp-2 group-hover:text-cyan-400">${escapeHtml(eb.title)}</div>
+                        <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(eb.authors?.[0]?.name || 'Classic Author')}</div>
+                      </div>
+                    </a>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Word of the Day -->
+            <div class="lg:col-span-4 glass-card rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-white/10">
+                  <span class="font-mono text-xs font-bold uppercase tracking-widest text-cyan-500">Word of the Day</span>
+                  ${audioUrl ? `<button type="button" data-word-audio="${escapeHtml(audioUrl)}" class="p-1.5 rounded-lg bg-cyan-500/15 text-cyan-400 hover:bg-cyan-500/25"><i data-lucide="volume-2" class="w-4 h-4"></i></button>` : ''}
+                </div>
+                ${wd ? `
+                  <div class="space-y-2.5">
+                    <h4 class="font-serif font-bold text-3xl capitalize">${escapeHtml(wd.word)}</h4>
+                    <div class="text-xs font-mono text-cyan-500">
+                      ${escapeHtml(wd.phonetic || wd.phonetics?.[0]?.text || '')} •
+                      <span class="italic text-slate-500">${escapeHtml(wd.meanings?.[0]?.partOfSpeech || '')}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      ${escapeHtml(wd.meanings?.[0]?.definitions?.[0]?.definition || '')}
+                    </p>
+                  </div>
+                ` : '<div class="h-28 shimmer-bg rounded-lg"></div>'}
+              </div>
+              <div class="mt-4 text-[10px] font-mono text-slate-500">Powered by Free Dictionary API</div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderHolidaysCultureSection(mode = 'all') {
+      const art = state.artworks[state.artIdx];
+      let html = '<section class="space-y-8">';
+
+      if (mode === 'all' || mode === 'holidays') {
+        html += `
+          <div class="space-y-6">
+            ${renderSectionHeading('Global Calendar & Heritage', 'Public Holidays & On This Day in History', '<span class="text-xs font-mono text-slate-500">Nager.Date • Wikimedia • Library of Congress</span>')}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-6 glass-card rounded-xl p-5 space-y-4">
+                <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                  <i data-lucide="calendar" class="w-4 h-4 text-cyan-500"></i>
+                  Upcoming Global Holidays
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${state.worldHolidays.slice(0, 4).map((h) => `
+                    <div class="p-3 rounded-lg bg-slate-100/60 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
+                      <div class="text-[10px] font-mono text-cyan-500">${countryFlag(h.countryCode)} ${escapeHtml(h.countryCode)} • ${escapeHtml(h.date)}</div>
+                      <div class="font-serif font-bold text-sm mt-1 truncate">${escapeHtml(h.name)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+                ${state.localHolidays.length > 0 ? `
+                  <div class="pt-3 border-t border-slate-200 dark:border-white/10">
+                    <div class="text-[10px] font-mono uppercase text-slate-500 mb-2">${escapeHtml(state.visitorLoc.country)} Public Holidays</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${state.localHolidays.slice(0, 4).map((lh) => `<span class="px-2 py-0.5 text-[11px] font-mono bg-cyan-500/10 text-cyan-400 rounded">${escapeHtml(lh.date)} · ${escapeHtml(lh.name)}</span>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="lg:col-span-6 glass-card rounded-xl p-5 space-y-4">
+                <h3 class="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                  <i data-lucide="history" class="w-4 h-4 text-cyan-500"></i>
+                  On This Day in History (${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})
+                </h3>
+                <div class="space-y-2.5">
+                  ${state.historyEvents.slice(0, 4).map((ev) => `
+                    <div class="flex gap-3 text-xs">
+                      <span class="font-mono font-bold text-cyan-500 w-11 shrink-0">${ev.year}</span>
+                      <p class="text-slate-700 dark:text-slate-300 line-clamp-2">${escapeHtml(ev.text)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+                ${state.archives.length > 0 ? `
+                  <div class="pt-3 border-t border-slate-200 dark:border-white/10">
+                    <div class="text-[10px] font-mono uppercase text-slate-500 mb-1.5">From the Archives (Chronicling America)</div>
+                    <div class="flex flex-wrap gap-2">
+                      ${state.archives.slice(0, 3).map((a) => `
+                        <a href="https://chroniclingamerica.loc.gov${escapeHtml(a.id)}" target="_blank" rel="noreferrer" class="text-[11px] font-serif hover:text-cyan-400 underline underline-offset-2">
+                          ${escapeHtml(a.title)} (${escapeHtml(a.date?.slice(0, 4) || '')})
+                        </a>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if ((mode === 'all' || mode === 'culture') && art) {
+        const fb = getFallbackImage('Culture', 'Art Institute of Chicago');
+        const imgUrl = `https://www.artic.edu/iiif/2/${art.image_id}/full/843,/0/default.jpg`;
+        html += `
+          <div class="space-y-5">
+            ${renderSectionHeading(
+              'Museum Collection',
+              'Masterpiece of the Day — Art Institute of Chicago',
+              `
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btn-art-prev" class="p-1.5 rounded-lg border border-slate-300 dark:border-white/10 hover:border-cyan-500"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                  <span class="text-xs font-mono px-2">${state.artIdx + 1}/${state.artworks.length}</span>
+                  <button type="button" id="btn-art-next" class="p-1.5 rounded-lg border border-slate-300 dark:border-white/10 hover:border-cyan-500"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+              `
+            )}
+            <div class="glass-card rounded-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+              <div class="md:col-span-6 aspect-[4/3] bg-slate-900 overflow-hidden">
+                <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(art.title)}" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover" />
+              </div>
+              <div class="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-500">Fine Art Archive</span>
+                  <h3 class="font-serif font-bold text-2xl sm:text-3xl mt-2">${escapeHtml(art.title)}</h3>
+                  <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">${escapeHtml(art.artist_display || '')}</p>
+                  <p class="mt-1 text-xs font-mono text-slate-500">${escapeHtml(art.date_display || '')}</p>
+                </div>
+                <a href="https://www.artic.edu/artworks/${art.id}" target="_blank" rel="noreferrer" class="mt-6 inline-flex items-center gap-2 text-xs font-mono font-bold text-cyan-500 hover:underline">
+                  Inspect Museum Provenance <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      html += '</section>';
+      return html;
+    }
+
+    /* ========================================================================
+       E. MAIN PAGE & CHROME RENDERERS
+       ======================================================================== */
+    function getTopPulse() {
+      const list = state.regionMode === 'global'
+        ? [...state.newsFeeds.world.slice(0, 6), ...state.newsFeeds.space.slice(0, 4), ...state.newsFeeds.indiaLocal.slice(0, 4)]
+        : [...state.newsFeeds.indiaLocal.slice(0, 6), ...state.newsFeeds.space.slice(0, 4), ...state.newsFeeds.world.slice(0, 5)];
+      return list.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+    }
+
+    function renderCategoryNav() {
+      const nav = document.getElementById('category-nav');
+      nav.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.activeCat === cat.id && !state.searchQuery.trim();
+        return `
+          <button
+            type="button"
+            data-cat="${cat.id}"
+            class="shrink-0 px-3.5 py-3 text-xs font-semibold tracking-wide border-b-2 transition-colors ${active ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400' : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'}"
+          >
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('footer-channels').innerHTML = CATEGORIES.slice(0, 6).map((c) => `
+        <li><button type="button" data-cat="${c.id}" class="hover:text-cyan-500 transition-colors">${c.label}</button></li>
+      `).join('');
+    }
+
+    function renderTicker() {
+      const track = document.getElementById('live-ticker-track');
+      const items = [];
+      if (state.markets.forex?.rates) {
+        items.push(`<span class="inline-flex items-center gap-1.5"><span class="text-slate-400">USD/INR</span><span class="text-cyan-400 font-semibold">₹${state.markets.forex.rates.INR?.toFixed(2)}</span></span>`);
+      }
+      (state.markets.crypto || []).slice(0, 2).forEach((c) => {
+        const pos = c.change24h >= 0;
+        items.push(`<span class="inline-flex items-center gap-1.5"><span class="text-slate-400">${escapeHtml(c.symbol)}</span><span class="font-semibold text-white">$${c.priceUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span><span class="${pos ? 'text-emerald-400' : 'text-red-400'}">${pos ? '+' : ''}${c.change24h.toFixed(1)}%</span></span>`);
+      });
+      state.aqiList.slice(0, 3).forEach((c) => {
+        const sev = getAqiSeverity(c.aqi);
+        items.push(`<span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${sev.dot}"></span><span class="text-slate-400">${escapeHtml(c.name)} AQI</span><span class="font-semibold text-white">${c.aqi}</span></span>`);
+      });
+      getTopPulse().slice(0, 6).forEach((art) => {
+        items.push(`<button type="button" data-open-article="${escapeHtml(art.id)}" class="inline-flex items-center gap-2 hover:text-cyan-300 transition-colors font-sans text-xs"><span class="text-red-400 font-mono text-[10px] uppercase font-bold">[${escapeHtml(art.source)}]</span><span>${escapeHtml(art.title)}</span></button>`);
+      });
+      if (items.length > 0) {
+        track.innerHTML = [...items, ...items].join('');
+      }
+    }
+
+    function renderMain() {
+      const main = document.getElementById('portal-main');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      if (q) {
+        const all = [...state.newsFeeds.indiaLocal, ...state.newsFeeds.world, ...state.newsFeeds.space];
+        const matches = all.filter((a) => a.title?.toLowerCase().includes(q) || a.summary?.toLowerCase().includes(q) || a.source?.toLowerCase().includes(q));
+        main.innerHTML = `
+          <section class="space-y-6">
+            ${renderSectionHeading('Global Index Search', `Results for "${state.searchQuery}" (${matches.length})`, '')}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${matches.length ? matches.map((a) => renderNewsCard(a)).join('') : '<p class="text-sm text-slate-500">No matching live dispatches found.</p>'}
+            </div>
+          </section>
+        `;
+      } else {
+        const topPulse = getTopPulse();
+        switch (state.activeCat) {
+          case 'india':
+            main.innerHTML = `
+              <div class="space-y-10">
+                ${renderSectionHeading(
+                  `Regional Intelligence • ${state.visitorLoc.city}, ${state.visitorLoc.country}`,
+                  'India & Local Dispatches',
+                  `<button type="button" data-country-code="${escapeHtml(state.visitorLoc.countryCode || 'IN')}" class="px-3 py-1.5 text-xs font-mono bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/25">${countryFlag(state.visitorLoc.countryCode)} Country Fact File</button>`
+                )}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${state.newsFeeds.indiaLocal.map((a) => renderNewsCard(a)).join('')}
+                </div>
+                ${renderAqiEarthSection()}
+              </div>
+            `;
+            break;
+
+          case 'world':
+            main.innerHTML = `
+              <div class="space-y-10">
+                <div class="glass-card rounded-xl p-4">
+                  <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-500 mb-2 flex items-center gap-1.5">
+                    <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                    Geopolitics Country Fact Drawer (REST Countries)
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    ${GEOPOLITICS_CODES.map((c) => `<button type="button" data-country-code="${c.code}" class="px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 dark:border-white/10 hover:border-cyan-500 hover:text-cyan-400 transition-colors">${countryFlag(c.code)} ${c.label}</button>`).join('')}
+                  </div>
+                </div>
+                ${renderHackerNewsSection()}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${[...state.newsFeeds.world, ...state.newsFeeds.space].slice(0, 12).map((a) => renderNewsCard(a)).join('')}
+                </div>
+              </div>
+            `;
+            break;
+
+          case 'markets':
+            main.innerHTML = renderMarketsSection();
+            break;
+
+          case 'aqi':
+            main.innerHTML = renderAqiEarthSection();
+            break;
+
+          case 'cinema':
+            main.innerHTML = renderCinemaRadioSection();
+            break;
+
+          case 'books':
+            main.innerHTML = renderBooksSection();
+            break;
+
+          case 'holidays':
+            main.innerHTML = renderHolidaysCultureSection('holidays');
+            break;
+
+          case 'culture':
+            main.innerHTML = renderHolidaysCultureSection('culture');
+            break;
+
+          case 'top':
+          default:
+            main.innerHTML = `
+              <div class="space-y-14">
+                ${renderHeroGrid(topPulse)}
+                <section class="space-y-5">
+                  ${renderSectionHeading('Multi-Source Zero-Auth Wire', 'Latest Global & Aerospace Dispatches', '<button type="button" data-cat="world" class="text-xs font-mono text-cyan-500 hover:underline inline-flex items-center gap-1">Full World &amp; Tech →</button>')}
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${topPulse.slice(8, 14).map((a) => renderNewsCard(a)).join('')}
+                  </div>
+                </section>
+                ${renderMarketsSection()}
+                ${renderAqiEarthSection()}
+                ${renderHackerNewsSection()}
+                ${renderCinemaRadioSection()}
+                ${renderBooksSection()}
+                ${renderHolidaysCultureSection('all')}
+              </div>
+            `;
+            break;
+        }
+      }
+
+      lucide.createIcons();
+      bindDynamicControls();
+    }
+
+    /* ========================================================================
+       F. DRAWERS (READER, BOOKMARKS, COUNTRY INTELLIGENCE) & RADIO ENGINE
+       ======================================================================== */
+    function openReaderModal(id) {
+      const art = state.articlesById.get(id) || state.bookmarks.find((b) => b.id === id);
+      if (!art) return;
+      const modal = document.getElementById('modal-reader');
+      const panel = document.getElementById('modal-reader-panel');
+      const fb = getFallbackImage(art.category, art.source);
+      const saved = isBookmarked(art.id);
+
+      panel.innerHTML = `
+        <div class="sticky top-0 z-10 px-5 py-4 bg-white/90 dark:bg-[#0B1120]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-500 rounded font-bold uppercase">${escapeHtml(art.category)}</span>
+            <span class="text-slate-500">${escapeHtml(art.source)}</span>
+          </div>
+          <button type="button" id="close-reader" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="p-6 sm:p-8 space-y-5 flex-1">
+          <div class="aspect-video rounded-xl overflow-hidden bg-slate-900">
+            <img src="${escapeHtml(art.imageUrl || fb)}" alt="${escapeHtml(art.title)}" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover" />
+          </div>
+          <div class="text-xs font-mono text-slate-500 flex items-center gap-2">
+            <span>${escapeHtml(art.source)}</span>
+            <span>•</span>
+            <span>${timeAgo(art.publishedAt)}</span>
+          </div>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl leading-tight">${escapeHtml(art.title)}</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(art.summary)}</p>
+          <div class="pt-4 border-t border-slate-200 dark:border-white/10 flex flex-wrap gap-3">
+            <a href="${escapeHtml(art.url)}" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 bg-cyan-500 text-slate-950 text-xs font-mono font-bold uppercase rounded-lg hover:bg-cyan-400">
+              Open Full Dispatch <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+            <button type="button" id="reader-bookmark-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-semibold border rounded-lg ${saved ? 'bg-red-500 text-white border-red-500' : 'border-slate-300 dark:border-white/15'}">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> ${saved ? 'Saved' : 'Bookmark'}
+            </button>
+            <button type="button" id="reader-copy-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono border border-slate-300 dark:border-white/15 rounded-lg">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
+            </button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+
+      document.getElementById('close-reader').onclick = () => modal.classList.add('hidden');
+      document.getElementById('reader-bookmark-btn').onclick = () => {
+        toggleBookmarkById(art.id);
+        openReaderModal(art.id);
+      };
+      document.getElementById('reader-copy-btn').onclick = () => copyTextToClipboard(art.url);
+    }
+
+    function openBookmarksDrawer() {
+      const modal = document.getElementById('modal-bookmarks');
+      const panel = document.getElementById('modal-bookmarks-panel');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+          <h2 class="font-serif font-bold text-xl flex items-center gap-2">
+            <i data-lucide="bookmark" class="w-5 h-5 text-red-500"></i>
+            Saved Dossier (${state.bookmarks.length})
+          </h2>
+          <button type="button" id="close-bookmarks"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        ${state.bookmarks.length === 0
+          ? '<p class="py-12 text-center text-sm text-slate-500">No bookmarked stories yet.</p>'
+          : `<div class="mt-4 divide-y divide-slate-200 dark:divide-white/10">
+              ${state.bookmarks.map((art) => `
+                <div class="py-3.5 flex items-start justify-between gap-3">
+                  <div data-open-from-bm="${escapeHtml(art.id)}" class="cursor-pointer group flex-1">
+                    <div class="text-[10px] font-mono text-cyan-500 uppercase">${escapeHtml(art.category)} · ${escapeHtml(art.source)}</div>
+                    <h4 class="font-serif font-bold text-sm mt-1 group-hover:text-cyan-400">${escapeHtml(art.title)}</h4>
+                  </div>
+                  <button type="button" data-remove-bm="${escapeHtml(art.id)}" class="p-1.5 text-slate-400 hover:text-red-500">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>`
+        }
+      `;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+
+      document.getElementById('close-bookmarks').onclick = () => modal.classList.add('hidden');
+      panel.querySelectorAll('[data-open-from-bm]').forEach((el) => {
+        el.onclick = () => {
+          modal.classList.add('hidden');
+          openReaderModal(el.dataset.openFromBm);
+        };
+      });
+      panel.querySelectorAll('[data-remove-bm]').forEach((el) => {
+        el.onclick = () => {
+          toggleBookmarkById(el.dataset.removeBm);
+          openBookmarksDrawer();
+        };
+      });
+    }
+
+    async function openCountryDrawer(code) {
+      const modal = document.getElementById('modal-country');
+      const panel = document.getElementById('modal-country-panel');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-cyan-500">Country Intelligence (REST Countries)</span>
+          <button type="button" id="close-country"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="mt-6 h-36 shimmer-bg rounded-xl"></div>
+      `;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+      document.getElementById('close-country').onclick = () => modal.classList.add('hidden');
+
+      try {
+        const res = await cachedFetch(`restcountry_${code}`, () => fetchJson(`https://restcountries.com/v3.1/alpha/${encodeURIComponent(code)}`, 8000));
+        const info = Array.isArray(res) ? res[0] : res;
+        if (!info) throw new Error('No data');
+        panel.innerHTML = `
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-cyan-500">Country Intelligence</span>
+            <button type="button" id="close-country"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="mt-6 space-y-5">
+            <div class="flex items-center gap-4">
+              ${info.flags?.svg ? `<img src="${escapeHtml(info.flags.svg)}" alt="${escapeHtml(info.name?.common)}" class="w-20 h-14 object-cover rounded-lg border border-white/10" />` : ''}
+              <div>
+                <h3 class="font-serif font-bold text-2xl">${escapeHtml(info.name?.common || '')}</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(info.name?.official || '')}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 font-mono text-xs">
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-white/[0.04]"><div class="text-[10px] text-slate-500 uppercase">Capital</div><div class="font-bold mt-1">${escapeHtml(info.capital?.[0] || '—')}</div></div>
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-white/[0.04]"><div class="text-[10px] text-slate-500 uppercase">Population</div><div class="font-bold mt-1">${info.population?.toLocaleString() || '—'}</div></div>
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-white/[0.04]"><div class="text-[10px] text-slate-500 uppercase">Languages</div><div class="font-bold mt-1 truncate">${escapeHtml(info.languages ? Object.values(info.languages).slice(0, 2).join(', ') : '—')}</div></div>
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-white/[0.04]"><div class="text-[10px] text-slate-500 uppercase">Currency</div><div class="font-bold mt-1 truncate">${escapeHtml(info.currencies ? Object.values(info.currencies).map((c) => `${c.name} (${c.symbol || ''})`).join(', ') : '—')}</div></div>
+            </div>
+            ${info.borders?.length ? `
+              <div>
+                <div class="text-[10px] font-mono uppercase text-slate-500 mb-2">Borders</div>
+                <div class="flex flex-wrap gap-1.5">${info.borders.map((b) => `<span class="px-2 py-0.5 text-xs font-mono bg-cyan-500/10 text-cyan-400 rounded">${escapeHtml(b)}</span>`).join('')}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        lucide.createIcons();
+        document.getElementById('close-country').onclick = () => modal.classList.add('hidden');
+      } catch {
+        panel.innerHTML += '<p class="mt-6 text-sm text-slate-500">Intelligence dossier unavailable.</p>';
+      }
+    }
+
+    function playRadioStation(uuid) {
+      const st = state.radioStations.find((s) => s.stationuuid === uuid) || state.radioStations[0];
+      if (!st?.url_resolved) return;
+      const audio = document.getElementById('radio-audio-engine');
+      const bar = document.getElementById('radio-mini-bar');
+      bar.classList.remove('hidden');
+
+      if (state.currentStation?.stationuuid === st.stationuuid && state.isPlaying) {
+        audio.pause();
+        state.isPlaying = false;
+      } else {
+        state.currentStation = st;
+        audio.src = st.url_resolved;
+        audio.play().then(() => {
+          state.isPlaying = true;
+          syncRadioUi();
+        }).catch(() => {
+          state.isPlaying = false;
+          showToast('Stream unavailable — try another station');
+          syncRadioUi();
+        });
+      }
+      syncRadioUi();
+    }
+
+    function syncRadioUi() {
+      const nameEl = document.getElementById('radio-bar-name');
+      const metaEl = document.getElementById('radio-bar-meta');
+      const dotEl = document.getElementById('radio-live-dot');
+      const playIcon = document.getElementById('radio-bar-play-icon');
+      const headerLabel = document.getElementById('header-radio-label');
+      const headerBtn = document.getElementById('btn-header-radio');
+
+      if (state.currentStation) {
+        nameEl.textContent = state.currentStation.name;
+        metaEl.textContent = `${state.currentStation.countrycode || 'IN'} • Live Stream`;
+      }
+      dotEl.className = `w-1.5 h-1.5 rounded-full ${state.isPlaying ? 'bg-red-500 animate-pulse' : 'bg-slate-500'}`;
+      playIcon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
+      headerLabel.textContent = state.isPlaying ? 'On Air' : 'Radio';
+      if (state.isPlaying) {
+        headerBtn.classList.add('bg-red-500/20', 'border-red-500/50', 'text-red-400');
+      } else {
+        headerBtn.classList.remove('bg-red-500/20', 'border-red-500/50', 'text-red-400');
+      }
+      lucide.createIcons();
+    }
+
+    /* ========================================================================
+       G. DYNAMIC EVENT BINDING & DATA LOADING
+       ======================================================================== */
+    function bindDynamicControls() {
+      // Forex Converter
+      const fxAmt = document.getElementById('fx-amount');
+      const fxFrom = document.getElementById('fx-from');
+      const fxTo = document.getElementById('fx-to');
+      if (fxAmt && fxFrom && fxTo) {
+        const updateFx = () => {
+          state.fxAmount = fxAmt.value;
+          state.fxFrom = fxFrom.value;
+          state.fxTo = fxTo.value;
+          const n = parseFloat(state.fxAmount);
+          const rates = state.markets.forex?.rates;
+          const resEl = document.getElementById('fx-result');
+          if (!isNaN(n) && rates && resEl) {
+            const val = ((n / (rates[state.fxFrom] || 1)) * (rates[state.fxTo] || 1)).toLocaleString(undefined, { maximumFractionDigits: 2 });
+            resEl.textContent = `${val} ${state.fxTo}`;
+          }
+        };
+        fxAmt.oninput = updateFx;
+        fxFrom.onchange = updateFx;
+        fxTo.onchange = updateFx;
+      }
+
+      // iTunes Form
+      const itForm = document.getElementById('itunes-form');
+      if (itForm) {
+        itForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const val = document.getElementById('itunes-input').value.trim();
+          if (!val) return;
+          state.itunesQuery = val;
+          await loadItunes();
+          renderMain();
+        };
+      }
+
+      // Books Form
+      const bForm = document.getElementById('books-search-form');
+      if (bForm) {
+        bForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const val = document.getElementById('books-search-input').value.trim();
+          state.bookQuery = val;
+          await loadBooks('search', val);
+          renderMain();
+        };
+      }
+
+      // Trivia Next / Reset
+      const btnNext = document.getElementById('btn-trivia-next');
+      if (btnNext) {
+        btnNext.onclick = () => {
+          state.triviaPicked = null;
+          state.triviaIdx += 1;
+          renderMain();
+        };
+      }
+      const btnReset = document.getElementById('btn-trivia-reset');
+      if (btnReset) {
+        btnReset.onclick = () => {
+          state.triviaIdx = 0;
+          state.triviaScore = 0;
+          state.triviaPicked = null;
+          renderMain();
+        };
+      }
+
+      // Art Gallery Nav
+      const artPrev = document.getElementById('btn-art-prev');
+      const artNext = document.getElementById('btn-art-next');
+      if (artPrev && state.artworks.length) {
+        artPrev.onclick = () => {
+          state.artIdx = (state.artIdx - 1 + state.artworks.length) % state.artworks.length;
+          renderMain();
+        };
+      }
+      if (artNext && state.artworks.length) {
+        artNext.onclick = () => {
+          state.artIdx = (state.artIdx + 1) % state.artworks.length;
+          renderMain();
+        };
+      }
+    }
+
+    async function loadItunes() {
+      try {
+        const d = await cachedFetch(`itunes_${state.itunesMedia}_${state.itunesQuery}`, () =>
+          fetchJson(`https://itunes.apple.com/search?term=${encodeURIComponent(state.itunesQuery)}&media=${state.itunesMedia}&country=in&limit=8`, 8000)
+        );
+        state.itunesItems = d?.results || [];
+      } catch {
+        state.itunesItems = [];
+      }
+    }
+
+    async function loadBooks(filterId, customQ = '') {
+      try {
+        const data = await cachedFetch(`ol_${filterId}_${customQ}`, async () => {
+          if (customQ) {
+            const r = await fetchJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(customQ)}&limit=10`);
+            return (r?.docs || []).map((b) => ({ key: b.key, title: b.title, author: b.author_name?.[0] || 'Author', cover: b.cover_i }));
+          }
+          if (filterId === 'trending') {
+            const r = await fetchJson('https://openlibrary.org/trending/daily.json?limit=10');
+            return (r?.works || []).slice(0, 10).map((b) => ({ key: b.key, title: b.title, author: b.author_name?.[0] || 'Author', cover: b.cover_i }));
+          }
+          const preset = BOOK_FILTERS.find((x) => x.id === filterId);
+          const r = await fetchJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(preset?.query || filterId)}&limit=10`);
+          return (r?.docs || []).map((b) => ({ key: b.key, title: b.title, author: b.author_name?.[0] || 'Author', cover: b.cover_i }));
+        });
+        state.books = data || [];
+      } catch {
+        state.books = [];
+      }
+    }
+
+    async function loadAllData(force = false) {
+      const icon = document.getElementById('refresh-icon');
+      icon?.classList.add('animate-spin', 'text-cyan-500');
+
+      const loc = state.visitorLoc;
+      const locCode = loc.countryCode || 'IN';
+      const localQuery = state.regionMode === 'local' && locCode !== 'IN'
+        ? `("${loc.city}" OR "${loc.country}") sourcelang:eng`
+        : `(India OR "New Delhi" OR Kolkata OR Mumbai) sourcelang:eng`;
+
+      const citiesToFetch = [
+        ...(locCode !== 'IN' || !INDIA_METROS.some((m) => m.name.toLowerCase() === loc.city.toLowerCase())
+          ? [{ name: loc.city, state: loc.country, lat: loc.lat, lon: loc.lon, isVisitor: true }]
+          : []),
+        ...INDIA_METROS.map((m) => ({ ...m, isVisitor: m.name.toLowerCase() === loc.city.toLowerCase() })),
+      ];
+
+      const now = new Date();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const yr = now.getFullYear();
+      const word = WORD_OF_DAY_POOL[now.getDate() % WORD_OF_DAY_POOL.length];
+
+      const results = await Promise.allSettled([
+        cachedFetch(`gdelt_local_${state.regionMode}_${loc.city}`, () => fetchGdeltNews(localQuery, state.regionMode === 'local' && locCode !== 'IN' ? 'Local' : 'India'), force),
+        cachedFetch('inshorts_nat', () => fetchInshorts('national'), force),
+        cachedFetch('gdelt_world', () => fetchGdeltNews('(economy OR geopolitics OR AI OR climate) sourcelang:eng', 'World'), force),
+        cachedFetch('spaceflight_v4', fetchSpaceflightNews, force),
+        cachedFetch('markets_zeroauth', fetchForexAndCrypto, force),
+        cachedFetch(`aqi_metros_${loc.city}`, async () => {
+          const s = await Promise.allSettled(citiesToFetch.map(fetchCityAqiWeather));
+          return s.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+        }, force),
+        cachedFetch('usgs_quakes', () => fetchJson('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson', 8000), force),
+        cachedFetch('spacex_latest', () => fetchJson('https://api.spacexdata.com/v4/launches/latest', 8000), force),
+        cachedFetch(`hn_${state.hnTab}`, () => fetchHackerNews(state.hnTab), force),
+        cachedFetch('radio_IN', () => fetchJson('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/IN?limit=8&order=clickcount&reverse=true', 7000), force),
+        cachedFetch('tvmaze_top', async () => {
+          const d = await fetchJson('https://api.tvmaze.com/shows?page=0', 8000);
+          return (d || []).filter((s) => s.rating?.average >= 8.2 && s.image?.medium).slice(0, 6);
+        }, force),
+        cachedFetch('jikan_anime', async () => (await fetchJson('https://api.jikan.moe/v4/top/anime?limit=6', 8000))?.data || [], force),
+        cachedFetch('opentdb_daily', async () => {
+          const d = await fetchJson('https://opentdb.com/api.php?amount=5&type=multiple', 8000);
+          return (d?.results || []).map((q) => ({ ...q, options: [...q.incorrect_answers, q.correct_answer].sort(() => Math.random() - 0.5) }));
+        }, force),
+        cachedFetch('gutendex_top', () => fetchJson('https://gutendex.com/books/', 9000), force),
+        cachedFetch(`dict_${word}`, () => fetchJson(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`, 7000), force),
+        cachedFetch('nager_world', () => fetchJson('https://date.nager.at/api/v3/NextPublicHolidaysWorldwide', 8000), force),
+        cachedFetch(`nager_${yr}_${locCode}`, () => fetchJson(`https://date.nager.at/api/v3/PublicHolidays/${yr}/${locCode}`, 7000), force),
+        cachedFetch(`wiki_otd_${mm}_${dd}`, () => fetchJson(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`, 8000), force),
+        cachedFetch('artic_gallery', async () => {
+          const d = await fetchJson('https://api.artic.edu/api/v1/artworks?limit=8&fields=id,title,artist_display,date_display,image_id', 8000);
+          return (d?.data || []).filter((a) => a.image_id);
+        }, force),
+        cachedFetch('loc_archives', () => fetchJson('https://chroniclingamerica.loc.gov/search/pages/results/?andtext=India&format=json&rows=6', 7000), force),
+        loadItunes(),
+        loadBooks(state.bookFilter, state.bookQuery),
+      ]);
+
+      const dedupe = (arr) => {
+        const seen = new Set();
+        return (arr || []).filter((a) => {
+          if (!a?.title) return false;
+          const k = a.title.toLowerCase().slice(0, 48);
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+      };
+
+      const [
+        gLoc, insh, gWld, spc, mkts, aqi, qk, sx, hn, radIn, tv, an, tr, gut, dic, nw, nl, wk, art, locA
+      ] = results;
+
+      state.newsFeeds.indiaLocal = dedupe([...(gLoc.value || []), ...(insh.value || [])]);
+      state.newsFeeds.world = dedupe(gWld.value || []);
+      state.newsFeeds.space = dedupe(spc.value || []);
+      state.hnItems = hn.value || [];
+
+      registerArticles([...state.newsFeeds.indiaLocal, ...state.newsFeeds.world, ...state.newsFeeds.space, ...state.hnItems]);
+
+      if (mkts.status === 'fulfilled') state.markets = mkts.value;
+      if (aqi.status === 'fulfilled') state.aqiList = aqi.value || [];
+      if (qk.status === 'fulfilled') state.quakes = (qk.value?.features || []).slice(0, 6);
+      if (sx.status === 'fulfilled') state.spacex = sx.value;
+      if (radIn.status === 'fulfilled' && Array.isArray(radIn.value)) state.radioStations = radIn.value.filter((s) => s.url_resolved);
+      if (tv.status === 'fulfilled') state.tvShows = tv.value || [];
+      if (an.status === 'fulfilled') state.anime = an.value || [];
+      if (tr.status === 'fulfilled') state.trivia = tr.value || [];
+      if (gut.status === 'fulfilled') state.ebooks = (gut.value?.results || []).slice(0, 6);
+      if (dic.status === 'fulfilled' && Array.isArray(dic.value)) state.wordData = dic.value[0];
+      if (nw.status === 'fulfilled') state.worldHolidays = (nw.value || []).slice(0, 6);
+      if (nl.status === 'fulfilled') state.localHolidays = (nl.value || []).slice(0, 6);
+      if (wk.status === 'fulfilled') state.historyEvents = (wk.value?.events || []).slice(0, 6);
+      if (art.status === 'fulfilled') state.artworks = art.value || [];
+      if (locA.status === 'fulfilled') state.archives = (locA.value?.items || []).slice(0, 4);
+
+      state.lastSynced = new Date();
+      document.getElementById('footer-sync-time').textContent = `Cache TTL: 12m • Synced ${state.lastSynced.toLocaleTimeString()}`;
+
+      // Update Header AQI Pill
+      const vAqi = state.aqiList.find((c) => c.isVisitor) || state.aqiList[0];
+      if (vAqi) {
+        document.getElementById('header-aqi-text').innerHTML = `${escapeHtml(vAqi.name)} <strong>${vAqi.temp}°C</strong> <span class="text-cyan-500">AQI ${vAqi.aqi}</span>`;
+      }
+
+      renderTicker();
+      renderMain();
+      icon?.classList.remove('animate-spin', 'text-cyan-500');
+    }
+
+    function updateBookmarksBadge() {
+      const badge = document.getElementById('bookmarks-count');
+      if (state.bookmarks.length > 0) {
+        badge.textContent = state.bookmarks.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const ist = now.toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+      });
+      document.getElementById('clock-ist').textContent = `IST ${ist}`;
+
+      const localWrap = document.getElementById('clock-local-wrap');
+      if (state.visitorLoc.countryCode && state.visitorLoc.countryCode !== 'IN') {
+        try {
+          const locTime = now.toLocaleTimeString('en-US', {
+            timeZone: state.visitorLoc.timezone,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+          });
+          localWrap.textContent = `• Local ${locTime}`;
+        } catch {}
+      } else {
+        localWrap.textContent = '';
+      }
+    }
+
+    function updateRegionLabel() {
+      const el = document.getElementById('region-label');
+      if (state.regionMode === 'local') el.textContent = `${state.visitorLoc.city}, ${state.visitorLoc.countryCode}`;
+      else if (state.regionMode === 'india') el.textContent = 'Focus: India';
+      else el.textContent = 'Focus: Global';
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (state.darkMode) {
+        html.classList.add('dark');
+        icon.setAttribute('data-lucide', 'sun');
+        icon.classList.add('text-amber-400');
+      } else {
+        html.classList.remove('dark');
+        icon.setAttribute('data-lucide', 'moon');
+        icon.classList.remove('text-amber-400');
+      }
+      try { localStorage.setItem(THEME_KEY, state.darkMode ? 'dark' : 'light'); } catch {}
+      lucide.createIcons();
+    }
+
+    /* ========================================================================
+       H. GLOBAL EVENT DELEGATION & BOOTSTRAP
+       ======================================================================== */
+    document.addEventListener('click', async (e) => {
+      // Bookmark toggle button (stop propagation so card doesn't open)
+      const bmBtn = e.target.closest('[data-bookmark-id]');
+      if (bmBtn) {
+        e.stopPropagation();
+        toggleBookmarkById(bmBtn.dataset.bookmarkId);
+        return;
+      }
+
+      // Open Article Quick-Read Modal
+      const artEl = e.target.closest('[data-open-article]');
+      if (artEl) {
+        openReaderModal(artEl.dataset.openArticle);
+        return;
+      }
+
+      // Category switch
+      const catBtn = e.target.closest('[data-cat]');
+      if (catBtn) {
+        state.searchQuery = '';
+        document.getElementById('global-search-input').value = '';
+        document.getElementById('btn-clear-search').classList.add('hidden');
+        state.activeCat = catBtn.dataset.cat;
+        renderCategoryNav();
+        renderMain();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Country Intelligence Drawer
+      const cBtn = e.target.closest('[data-country-code]');
+      if (cBtn) {
+        openCountryDrawer(cBtn.dataset.countryCode);
+        return;
+      }
+
+      // Hacker News tab
+      const hnBtn = e.target.closest('[data-hn-tab]');
+      if (hnBtn) {
+        state.hnTab = hnBtn.dataset.hnTab;
+        state.hnItems = await cachedFetch(`hn_${state.hnTab}`, () => fetchHackerNews(state.hnTab));
+        registerArticles(state.hnItems);
+        renderMain();
+        return;
+      }
+
+      // iTunes media type
+      const itBtn = e.target.closest('[data-itunes-media]');
+      if (itBtn) {
+        state.itunesMedia = itBtn.dataset.itunesMedia;
+        await loadItunes();
+        renderMain();
+        return;
+      }
+
+      // Radio station play
+      const radBtn = e.target.closest('[data-play-station]');
+      if (radBtn) {
+        playRadioStation(radBtn.dataset.playStation);
+        renderMain();
+        return;
+      }
+
+      // Trivia answer pick
+      const trBtn = e.target.closest('[data-trivia-opt]');
+      if (trBtn && !state.triviaPicked) {
+        const activeQ = state.trivia[state.triviaIdx];
+        const opt = activeQ?.options?.[Number(trBtn.dataset.triviaOpt)];
+        if (opt) {
+          state.triviaPicked = opt;
+          if (opt === activeQ.correct_answer) state.triviaScore += 1;
+          renderMain();
+        }
+        return;
+      }
+
+      // Book filter pill
+      const bfBtn = e.target.closest('[data-book-filter]');
+      if (bfBtn) {
+        state.bookFilter = bfBtn.dataset.bookFilter;
+        state.bookQuery = '';
+        await loadBooks(state.bookFilter);
+        renderMain();
+        return;
+      }
+
+      // Word of Day audio
+      const waBtn = e.target.closest('[data-word-audio]');
+      if (waBtn) {
+        new Audio(waBtn.dataset.wordAudio).play().catch(() => {});
+        return;
+      }
+    });
+
+    // Backdrop click closes drawers
+    ['modal-reader', 'modal-bookmarks', 'modal-country'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => {
+        if (e.target === el) el.classList.add('hidden');
+      });
+    });
+
+    // Static Chrome Controls
+    document.getElementById('btn-theme').onclick = () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+    };
+    document.getElementById('btn-refresh').onclick = () => loadAllData(true);
+    document.getElementById('btn-bookmarks').onclick = openBookmarksDrawer;
+    document.getElementById('btn-header-aqi').onclick = () => {
+      state.activeCat = 'aqi';
+      renderCategoryNav();
+      renderMain();
+    };
+    document.getElementById('btn-region-cycle').onclick = () => {
+      state.regionMode = state.regionMode === 'local' ? 'india' : state.regionMode === 'india' ? 'global' : 'local';
+      updateRegionLabel();
+      loadAllData(false);
+    };
+    document.getElementById('masthead-home').onclick = () => {
+      state.activeCat = 'top';
+      state.searchQuery = '';
+      document.getElementById('global-search-input').value = '';
+      renderCategoryNav();
+      renderMain();
+    };
+
+    // Global Search
+    const searchInput = document.getElementById('global-search-input');
+    const clearSearch = document.getElementById('btn-clear-search');
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      clearSearch.classList.toggle('hidden', !state.searchQuery);
+      renderMain();
+    });
+    clearSearch.onclick = () => {
+      state.searchQuery = '';
+      searchInput.value = '';
+      clearSearch.classList.add('hidden');
+      renderMain();
+    };
+
+    // Radio Bar Controls
+    document.getElementById('btn-header-radio').onclick = () => {
+      const bar = document.getElementById('radio-mini-bar');
+      bar.classList.toggle('hidden');
+      if (!state.isPlaying && !state.currentStation && state.radioStations[0]) {
+        playRadioStation(state.radioStations[0].stationuuid);
+      }
+    };
+    document.getElementById('radio-bar-play').onclick = () => {
+      if (state.currentStation) playRadioStation(state.currentStation.stationuuid);
+      else if (state.radioStations[0]) playRadioStation(state.radioStations[0].stationuuid);
+    };
+    document.getElementById('radio-bar-mute').onclick = () => {
+      state.isMuted = !state.isMuted;
+      document.getElementById('radio-audio-engine').muted = state.isMuted;
+      document.getElementById('radio-bar-mute-icon').setAttribute('data-lucide', state.isMuted ? 'volume-x' : 'volume-2');
+      lucide.createIcons();
+    };
+    document.getElementById('radio-bar-close').onclick = () => {
+      document.getElementById('radio-audio-engine').pause();
+      state.isPlaying = false;
+      document.getElementById('radio-mini-bar').classList.add('hidden');
+      syncRadioUi();
+    };
+
+    // Initialize Application
+    (async function init() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme) state.darkMode = savedTheme === 'dark';
+        state.bookmarks = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]');
+      } catch {}
+
+      applyTheme();
+      updateBookmarksBadge();
+      renderCategoryNav();
+      updateClocks();
+      setInterval(updateClocks, 1000);
+
+      // Detect Visitor Location first, then load localized & global feeds
+      const loc = await cachedFetch('visitor_geo', detectVisitorLocation).catch(() => DEFAULT_LOCATION);
+      if (loc) state.visitorLoc = loc;
+      updateRegionLabel();
+      await loadAllData(false);
+    })();
+  </script>
+</body>
+</html>
